@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Para Ti — Navidad</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="phone-frame">
+     <!-- Cabecera con transición suave de fotos -->
+    <section class="hero-section">
+      <div id="hero-slideshow" class="hero-slideshow">
+        <img src="assets/portada.jpeg" alt="Recuerdo 1" class="hero-slide active" />
+        <img src="assets/pareja.jpeg" alt="Recuerdo 2" class="hero-slide" />
+        <img src="assets/pistas/pista1.jpeg" alt="Recuerdo 3" class="hero-slide" />
+        <img src="assets/pistas/pista2.jpeg" alt="Recuerdo 4" class="hero-slide" />
+        <img src="assets/pistas/pista3.jpeg" alt="Recuerdo 5" class="hero-slide" />
+        <img src="assets/pistas/pista4.jpeg" alt="Recuerdo 6" class="hero-slide" />
+      </div>
+      <div class="hero-gradient"></div>
+    </section>
+
+    <section class="player-section">
+      <div class="track-header">
+        <img id="cover-thumb" src="assets/portada.jpeg" alt="Miniatura" class="cover-thumb" />
+        <div class="track-meta">
+          <h1 id="track-title">Javier ♡ Yuleska</h1>
+          <p id="track-artist">Nuestra canción especial</p>
+        </div>
+        <button id="like-btn" class="icon-btn liked" aria-label="Me gusta">♥</button>
+      </div>
+
+      <div class="progress-area">
+        <input type="range" id="progress-bar" value="0" min="0" max="100" step="0.1" />
+        <div class="time-row">
+          <span id="current-time">0:00</span>
+          <span id="remaining-time">-0:00</span>
+        </div>
+      </div>
+
+      <div class="controls-row">
+        <button id="shuffle-btn" class="ctrl-btn" title="Aleatorio">⇄</button>
+        <button id="prev-btn" class="ctrl-btn" title="Anterior">⏮</button>
+        <button id="play-btn" class="play-btn" title="Reproducir/Pausar">▶</button>
+        <button id="next-btn" class="ctrl-btn" title="Siguiente">⏭</button>
+        <button id="repeat-btn" class="ctrl-btn" title="Repetir">↻</button>
+      </div>
+
+      <audio id="audio-player" src="assets/cancion.mp3"></audio>
+    </section>
+
+    <!-- Tarjeta de Letra / Dedicatoria -->
+    <section class="lyrics-card">
+      <div class="card-top">
+        <span class="card-label">Letra</span>
+      </div>
+      <div id="lyrics-container" class="lyrics-text"></div>
+    </section>
+
+    <!-- Sobre la Pareja + Contador -->
+    <section class="couple-section">
+      <h2 class="section-title">Sobre la Pareja</h2>
+      <div class="couple-card">
+        <img src="assets/pareja.jpeg" alt="Sobre la pareja" class="couple-photo" />
+        <div class="couple-body">
+          <div class="couple-header-row">
+            <div>
+              <h3 class="couple-name">
+                Nuestra Navidad Juntos <span class="verified">✔</span>
+              </h3>
+              <p class="couple-subtitle">Juntos y enamorados desde el primer día</p>
+            </div>
+            <button id="follow-btn" class="follow-btn following">Siguiendo</button>
+          </div>
+
+          <div class="counter-grid">
+            <div class="counter-box">
+              <span id="years" class="counter-num">00</span>
+              <span class="counter-unit">AÑOS</span>
+            </div>
+            <div class="counter-box">
+              <span id="months" class="counter-num">00</span>
+              <span class="counter-unit">MESES</span>
+            </div>
+            <div class="counter-box">
+              <span id="days" class="counter-num">00</span>
+              <span class="counter-unit">DÍAS</span>
+            </div>
+            <div class="counter-box">
+              <span id="hours" class="counter-num">00</span>
+              <span class="counter-unit">HORAS</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Álbum de pistas -->
+    <section class="album-section">
+      <h2 class="section-title green-title">♪ Álbum: Especial de Navidad</h2>
+      <div id="album-list" class="album-list"></div>
+    </section>
+
+    <!-- Créditos -->
+    <footer class="credits-section">
+      <h2 class="section-title">Créditos</h2>
+      <div class="credit-item">
+        <div>
+            <strong><i>Javier Bermeo & Yuleska Romina J♡Y</i><br></strong>
+          <strong><i>Con mucho amor Mi Tikita ♡</i></strong>
+          <p>Protagonistas · Feliz Navidad</p>
+        </div>
+      </div>
+      <p class="copyright">© 2026 Hecho con cariño como regalo de Navidad muuuuuuaaaaaa Te amo Muchísimo mi preciosa princesa.</p>
+    </footer>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
