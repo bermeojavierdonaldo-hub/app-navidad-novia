@@ -356,3 +356,12 @@ body {
   padding: 6px;
   border-radius: 12px;
 }
+
+.ctrl-btn.active {
+  color: var(--accent);
+}
+
+.track-item.active {
+  border: 1px solid var(--accent);
+  background: var(--surface-2);
+}

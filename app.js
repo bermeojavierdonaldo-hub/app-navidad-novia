@@ -4,45 +4,51 @@ const RELATIONSHIP_START = new Date("2026-05-05T00:00:00");
 // 2. Frases o letra para la tarjeta azul
 const LYRICS_LINES = [
   "Amor mía, quiero recordarte lo mucho que te amo. ",
-  "Contigo he descubierto muchas formas lindas de amar," ,
+  "Contigo he descubierto muchas formas lindas de amar,",
   "se que no nos vemos siempre pero estoy contigo pase lo que pase. ",
- " Soy tuyo y tú eres mía, eres mi amor incondicional que siempre demuestra",
-   "y ofrece toda la sinceridad. Eres esa estrella que resalta entre todas y me ",
-   "deslumbra cada vez que te veo tus ojitos lindos. Eres mi luz, mi deseo más grande preciosa,",
-   " mi canción que quiero escuchar todos los días sin cansarme.",
-   "  Te amo muchísimo mi preciosa princesa, mi tikita bella, mi poesía, mi amor eterno.𝄞"
+  " Soy tuyo y tú eres mía, eres mi amor incondicional que siempre demuestra",
+  "y ofrece toda la sinceridad. Eres esa estrella que resalta entre todas y me ",
+  "deslumbra cada vez que te veo tus ojitos lindos. Eres mi luz, mi deseo más grande preciosa,",
+  " mi canción que quiero escuchar todos los días sin cansarme.",
+  "  Te amo muchísimo mi preciosa princesa, mi tikita bella, mi poesía, mi amor eterno.𝄞"
 ];
 
 // 3. Pistas del álbum
-const TRACKS = [
+const playlist = [
   {
-    title: "Pista 01 · Nuestro Comienzo",
-    subtitle: "El día que todo cambió",
-    cover: "assets/pistas/pista1.jpeg",
-    audio: "assets/cancion.mp3"
+    titulo: "Pista 01 · Nuestro Comienzo",
+    subtitulo: "Nuestra canción especial",
+    src: "assets/cancion1.mp3",
+    portada: "assets/pistas/pista1.jpeg",
+    letra: "Letra o dedicatoria de la canción 1..."
   },
   {
-    title: "Pista 02 · Recuerdo Favorito",
-    subtitle: "Un día inolvidable",
-    cover: "assets/pistas/pista2.jpeg",
-    audio: "assets/cancion.mp3"
+    titulo: "Pista 02 · Recuerdo Favorito",
+    subtitulo: "Un día inolvidable",
+    src: "assets/cancion2.mp3",
+    portada: "assets/pistas/pista2.jpeg",
+    letra: "Letra o dedicatoria de la canción 2..."
   },
   {
-    title: "Pista 03 · Carta de Navidad",
-    subtitle: "Solo tú",
-    cover: "assets/pistas/pista3.jpeg",
-    audio: "assets/cancion.mp3"
+    titulo: "Pista 03 · Carta de Navidad",
+    subtitulo: "Solo tú",
+    src: "assets/cancion3.mp3",
+    portada: "assets/pistas/pista3.jpeg",
+    letra: "Letra o dedicatoria de la canción 3..."
   },
   {
-    title: "Pista 04 · Te deseo",
-    subtitle: "Soy tuyo y tú eres mía",
-    cover: "assets/pistas/pista4.jpeg",
-    audio: "assets/cancion.mp3"
+    titulo: "Pista 04 · Te deseo",
+    subtitulo: "Soy tuyo y tú eres mía",
+    src: "assets/cancion4.mp3",
+    portada: "assets/pistas/pista4.jpeg",
+    letra: "Letra o dedicatoria de la canción 4..."
   }
 ];
 
 const audio = document.getElementById("audio-player");
 const playBtn = document.getElementById("play-btn");
+const prevBtn = document.getElementById("prev-btn");
+const nextBtn = document.getElementById("next-btn");
 const progressBar = document.getElementById("progress-bar");
 const currentTimeEl = document.getElementById("current-time");
 const remainingTimeEl = document.getElementById("remaining-time");
@@ -50,9 +56,18 @@ const lyricsContainer = document.getElementById("lyrics-container");
 const albumListEl = document.getElementById("album-list");
 const followBtn = document.getElementById("follow-btn");
 const likeBtn = document.getElementById("like-btn");
+const coverThumbEl = document.getElementById("cover-thumb");
+const trackTitleEl = document.getElementById("track-title");
+const trackArtistEl = document.getElementById("track-artist");
+const heroSlides = document.querySelectorAll("#hero-slideshow .hero-slide");
+const repeatBtn = document.getElementById("repeat-btn");
+const shuffleBtn = document.getElementById("shuffle-btn");
 
-let currentTrackIndex = 0;
+let indiceActual = 0;
 let activeLyricIndex = 0;
+let currentSlideIndex = 0;
+let repetirCancion = false;
+let modoAleatorio = false;
 
 function formatTime(seconds) {
   if (!Number.isFinite(seconds) || seconds < 0) return "0:00";
@@ -62,6 +77,7 @@ function formatTime(seconds) {
 }
 
 function renderLyrics() {
+  if (!lyricsContainer) return;
   lyricsContainer.innerHTML = "";
   LYRICS_LINES.forEach((line, idx) => {
     const p = document.createElement("p");
@@ -75,51 +91,98 @@ function renderLyrics() {
   });
 }
 
-function loadTrack(index, autoPlay = false) {
-  currentTrackIndex = (index + TRACKS.length) % TRACKS.length;
-  const track = TRACKS[currentTrackIndex];
-  document.getElementById("track-title").textContent = track.title;
-  document.getElementById("track-artist").textContent = track.subtitle;
-  document.getElementById("cover-thumb").src = track.cover;
+function marcarCancionActiva(indice) {
+  if (!albumListEl) return;
+  const items = albumListEl.querySelectorAll(".track-item");
+  items.forEach((item, idx) => {
+    item.classList.toggle("active", idx === indice);
+  });
+}
 
-  if (heroSlides.length > 0) {
-    heroSlides[currentSlideIndex].src = track.cover;
+function cargarCancion(indice, reproducir = true) {
+  if (!Array.isArray(playlist) || playlist.length === 0) return;
+
+  indiceActual = (indice + playlist.length) % playlist.length;
+  const cancion = playlist[indiceActual];
+
+  if (trackTitleEl) trackTitleEl.textContent = cancion.titulo;
+  if (trackArtistEl) trackArtistEl.textContent = cancion.subtitulo;
+  if (coverThumbEl && cancion.portada) coverThumbEl.src = cancion.portada;
+
+  if (heroSlides.length > 0 && cancion.portada) {
+    heroSlides[currentSlideIndex].src = cancion.portada;
   }
 
-  audio.src = track.audio;
-  if (autoPlay) {
-    audio.play().catch(() => {});
+  marcarCancionActiva(indiceActual);
+
+  if (audio) {
+    audio.src = cancion.src;
+    audio.load();
+    if (reproducir) {
+      audio.play().catch(() => {});
+    }
   }
 }
 
+function siguienteCancion() {
+  cargarCancion(indiceActual + 1, true);
+}
+
+function cancionAleatoria() {
+  if (!modoAleatorio || !Array.isArray(playlist) || playlist.length === 0) {
+    siguienteCancion();
+    return;
+  }
+  if (playlist.length === 1) {
+    cargarCancion(0, true);
+    return;
+  }
+
+  let nuevoIndice = indiceActual;
+  while (nuevoIndice === indiceActual) {
+    nuevoIndice = Math.floor(Math.random() * playlist.length);
+  }
+  cargarCancion(nuevoIndice, true);
+}
 
 function renderAlbum() {
+  if (!albumListEl) return;
   albumListEl.innerHTML = "";
-  TRACKS.forEach((track, idx) => {
+
+  playlist.forEach((cancion, idx) => {
     const item = document.createElement("div");
     item.className = "track-item";
     item.innerHTML = `
-      <img src="${track.cover}" alt="${track.title}" />
+      <img src="${cancion.portada}" alt="${cancion.titulo}" />
       <div class="track-item-info">
-        <div class="track-item-title">${track.title}</div>
-        <div class="track-item-sub">${track.subtitle}</div>
+        <div class="track-item-title">${cancion.titulo}</div>
+        <div class="track-item-sub">${cancion.subtitulo}</div>
       </div>
       <span>›</span>
     `;
-    item.addEventListener("click", () => loadTrack(idx, true));
+    item.addEventListener("click", () => cargarCancion(idx, true));
     albumListEl.appendChild(item);
   });
+
+  marcarCancionActiva(indiceActual);
 }
 
 function updateRelationshipCounter() {
   const now = new Date();
   const start = RELATIONSHIP_START;
 
+  const yearsEl = document.getElementById("years");
+  const monthsEl = document.getElementById("months");
+  const daysEl = document.getElementById("days");
+  const hoursEl = document.getElementById("hours");
+
+  if (!yearsEl || !monthsEl || !daysEl || !hoursEl) return;
+
   if (now <= start) {
-    document.getElementById("years").textContent = "00";
-    document.getElementById("months").textContent = "00";
-    document.getElementById("days").textContent = "00";
-    document.getElementById("hours").textContent = "00";
+    yearsEl.textContent = "00";
+    monthsEl.textContent = "00";
+    daysEl.textContent = "00";
+    hoursEl.textContent = "00";
     return;
   }
 
@@ -128,20 +191,17 @@ function updateRelationshipCounter() {
   let days = now.getDate() - start.getDate();
   let hours = now.getHours() - start.getHours();
 
-  // Ajustar horas negativas
   if (hours < 0) {
     hours += 24;
     days -= 1;
   }
 
-  // Ajustar días negativos tomando los días del mes anterior
   if (days < 0) {
     const prevMonthLastDay = new Date(now.getFullYear(), now.getMonth(), 0).getDate();
     days += prevMonthLastDay;
     months -= 1;
   }
 
-  // Ajustar meses negativos
   if (months < 0) {
     months += 12;
     years -= 1;
@@ -149,67 +209,110 @@ function updateRelationshipCounter() {
 
   years = Math.max(0, years);
 
-  document.getElementById("years").textContent = String(years).padStart(2, "0");
-  document.getElementById("months").textContent = String(months).padStart(2, "0");
-  document.getElementById("days").textContent = String(days).padStart(2, "0");
-  document.getElementById("hours").textContent = String(hours).padStart(2, "0");
+  yearsEl.textContent = String(years).padStart(2, "0");
+  monthsEl.textContent = String(months).padStart(2, "0");
+  daysEl.textContent = String(days).padStart(2, "0");
+  hoursEl.textContent = String(hours).padStart(2, "0");
 }
 
+if (repeatBtn) {
+  repeatBtn.addEventListener("click", () => {
+    repetirCancion = true;
+    repeatBtn.classList.add("active");
 
-playBtn.addEventListener("click", () => {
-  if (audio.paused) {
-    audio.play().catch(() => {});
-  } else {
-    audio.pause();
-  }
-});
+    if (audio) {
+      audio.currentTime = 0;
+      audio.play().catch(() => {});
+    }
+  });
+}
 
-audio.addEventListener("play", () => {
-  playBtn.textContent = "❚❚";
-});
+if (shuffleBtn) {
+  shuffleBtn.addEventListener("click", () => {
+    modoAleatorio = !modoAleatorio;
+    shuffleBtn.classList.toggle("active", modoAleatorio);
+  });
+}
 
-audio.addEventListener("pause", () => {
-  playBtn.textContent = "▶";
-});
+if (playBtn && audio) {
+  playBtn.addEventListener("click", () => {
+    if (audio.paused) {
+      audio.play().catch(() => {});
+    } else {
+      audio.pause();
+    }
+  });
+}
 
-audio.addEventListener("timeupdate", () => {
-  if (!audio.duration) return;
-  const pct = (audio.currentTime / audio.duration) * 100;
-  progressBar.value = pct;
-  currentTimeEl.textContent = formatTime(audio.currentTime);
-  remainingTimeEl.textContent = `-${formatTime(audio.duration - audio.currentTime)}`;
+if (audio) {
+  audio.addEventListener("play", () => {
+    if (playBtn) playBtn.textContent = "❚❚";
+  });
 
-  // Cambia la línea activa de la letra según el avance de la canción
-  const nextLine = Math.min(
-    LYRICS_LINES.length - 1,
-    Math.floor((audio.currentTime / audio.duration) * LYRICS_LINES.length)
-  );
-  if (nextLine !== activeLyricIndex) {
-    activeLyricIndex = nextLine;
-    renderLyrics();
-  }
-});
+  audio.addEventListener("pause", () => {
+    if (playBtn) playBtn.textContent = "▶";
+  });
 
-progressBar.addEventListener("input", () => {
-  if (!audio.duration) return;
-  audio.currentTime = (progressBar.value / 100) * audio.duration;
-});
+  audio.addEventListener("timeupdate", () => {
+    if (!audio.duration) return;
+    const pct = (audio.currentTime / audio.duration) * 100;
+    if (progressBar) progressBar.value = pct;
+    if (currentTimeEl) currentTimeEl.textContent = formatTime(audio.currentTime);
+    if (remainingTimeEl) {
+      remainingTimeEl.textContent = `-${formatTime(audio.duration - audio.currentTime)}`;
+    }
 
-document.getElementById("prev-btn").addEventListener("click", () => loadTrack(currentTrackIndex - 1, true));
-document.getElementById("next-btn").addEventListener("click", () => loadTrack(currentTrackIndex + 1, true));
+    const nextLine = Math.min(
+      LYRICS_LINES.length - 1,
+      Math.floor((audio.currentTime / audio.duration) * LYRICS_LINES.length)
+    );
+    if (nextLine !== activeLyricIndex) {
+      activeLyricIndex = nextLine;
+      renderLyrics();
+    }
+  });
 
-followBtn.addEventListener("click", () => {
-  followBtn.classList.toggle("following");
-  followBtn.textContent = followBtn.classList.contains("following") ? "Siguiendo" : "Seguir";
-});
+  audio.addEventListener("ended", () => {
+    repetirCancion = false;
+    if (repeatBtn) {
+      repeatBtn.classList.remove("active");
+    }
 
-likeBtn.addEventListener("click", () => {
-  likeBtn.classList.toggle("liked");
-});
+    if (modoAleatorio) {
+      cancionAleatoria();
+    } else {
+      siguienteCancion();
+    }
+  });
+}
 
-// Carrusel suave de imágenes en la cabecera superior
-const heroSlides = document.querySelectorAll("#hero-slideshow .hero-slide");
-let currentSlideIndex = 0;
+if (progressBar && audio) {
+  progressBar.addEventListener("input", () => {
+    if (!audio.duration) return;
+    audio.currentTime = (progressBar.value / 100) * audio.duration;
+  });
+}
+
+if (prevBtn) {
+  prevBtn.addEventListener("click", () => cargarCancion(indiceActual - 1, true));
+}
+
+if (nextBtn) {
+  nextBtn.addEventListener("click", siguienteCancion);
+}
+
+if (followBtn) {
+  followBtn.addEventListener("click", () => {
+    followBtn.classList.toggle("following");
+    followBtn.textContent = followBtn.classList.contains("following") ? "Siguiendo" : "Seguir";
+  });
+}
+
+if (likeBtn) {
+  likeBtn.addEventListener("click", () => {
+    likeBtn.classList.toggle("liked");
+  });
+}
 
 function startHeroSlideshow() {
   if (heroSlides.length <= 1) return;
@@ -218,15 +321,12 @@ function startHeroSlideshow() {
     heroSlides[currentSlideIndex].classList.remove("active");
     currentSlideIndex = (currentSlideIndex + 1) % heroSlides.length;
     heroSlides[currentSlideIndex].classList.add("active");
-  }, 3600); // Cambia cada 3.6 segundos (ajusta este número si lo quieres más rápido o lento)
+  }, 3600);
 }
 
 startHeroSlideshow();
-
-
 renderLyrics();
 renderAlbum();
-loadTrack(0, false);
+cargarCancion(0, false);
 updateRelationshipCounter();
 setInterval(updateRelationshipCounter, 1000);
-
